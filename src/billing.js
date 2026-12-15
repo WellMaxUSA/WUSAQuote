@@ -5,7 +5,7 @@ export function ready(env) {
   if(!live && env.BILLING_MODE!=='test') return false;
   if(live && (env.LOCAL || !/^https:\/\/[a-z0-9.-]+$/.test(env.PUBLIC_BASE_URL||''))) return false;
   return Boolean(env.STRIPE_SECRET_KEY?.startsWith(live?'sk_live_':'sk_test_') &&
-    env.STRIPE_WEBHOOK_SECRET?.startsWith('whsec_') && Number(env.PRICE_CORE_CENTS)===3900);
+    env.STRIPE_WEBHOOK_SECRET?.startsWith('whsec_') && Number(env.PRICE_CORE_CENTS)===3900 && env.CORE_PRICE_ID?.startsWith('price_'));
 }
 export const accepting = env => ready(env) && env.PAUSE_SALES !== 'yes';
 const date = seconds => new Date(seconds*1000).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
@@ -59,7 +59,7 @@ export async function billingEvent({env,sql,event,now,db}) {
   }
   if(!['active','trialing'].includes(sub.status)||b.state==='ended')return;
   const inv=sub.latest_invoice,price=sub.items.data[0]?.price;
-  if(sub.items.data.length!==1||price?.unit_amount!==3900||price.currency!=='usd'||price.recurring?.interval!=='month'||price.recurring.interval_count!==1)return;
+  if(sub.items.data.length!==1||price?.id!==env.CORE_PRICE_ID||price?.unit_amount!==3900||price.currency!=='usd'||price.recurring?.interval!=='month'||price.recurring.interval_count!==1)return;
   if(!inv?.paid||inv.status!=='paid'||inv.currency!=='usd'||!inv.charge||inv.customer!==sub.customer||inv.subscription!==id)return;
   const initial=inv.billing_reason==='subscription_create';
   const extension=inv.amount_paid===5000&&inv.billing_reason==='subscription_update'&&sub.trial_end===b.extension_end&&['pending','extended'].includes(b.offer);
@@ -110,8 +110,7 @@ export async function billingPage({env,user,sql,path,post,url,html,page,redirect
     }
     const data={mode:'subscription','metadata[attempt]':b.attempt,client_reference_id:owner,'payment_method_types[0]':'card',
       'subscription_data[metadata][owner]':owner,'subscription_data[metadata][product]':'wusaquote','subscription_data[metadata][attempt]':b.attempt,
-      'line_items[0][price_data][currency]':'usd','line_items[0][price_data][product_data][name]':'WUSAQuote Monthly',
-      'line_items[0][price_data][unit_amount]':'3900','line_items[0][price_data][recurring][interval]':'month','line_items[0][quantity]':'1',
+      'line_items[0][price]':env.CORE_PRICE_ID,'line_items[0][quantity]':'1',
       expires_at:started+1860,success_url:url.origin+'/billing/offer',cancel_url:url.origin+'/app?payment=cancelled'};
     let session;
     try {
