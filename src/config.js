@@ -30,7 +30,7 @@ export function getRuntimeConfig(env) {
     descriptor: env.BILLING_DESCRIPTOR || "WUSAQUOTE",
     coreCents: Number(env.PRICE_CORE_CENTS || 0),
     gscToken: env.GSC_VERIFICATION_TOKEN || "",
-    bingIndexNowKey: env.BING_INDEXNOW_KEY || "wusawusaquote2026indexnowkey",
+    bingIndexNowKey: env.BING_INDEXNOW_KEY || "",
     googleAdsId: env.GOOGLE_ADS_ID || "",
     googleAdsLabel: env.GOOGLE_ADS_CONVERSION_LABEL || ""
   };

@@ -1,7 +1,14 @@
 name = "wusaquote-wellmaxusa"
 main = "src/server.js"
 compatibility_date = "2026-01-01"
-workers_dev = true
+workers_dev = false
+preview_urls = false
+routes = [
+  { pattern = "quote.wellmaxusa.com", custom_domain = true },
+  { pattern = "wellmaxusa.com/quote*", zone_name = "wellmaxusa.com" }
+]
+[limits]
+cpu_ms = 50
 # Browser functions are serialized into the page and must be self-contained.
 keep_names = false
 
@@ -9,6 +16,7 @@ keep_names = false
 # Configure a verified custom domain in Cloudflare before indexing.
 
 [vars]
+STAGE = "production"
 # Enable only after configuring Email Routing with subaddressing.
 # BCC_ADDRESS = "quotes@inbound.example.com"
 APP_NAME = "WUSAQuote"
@@ -19,12 +27,12 @@ PUBLIC_BASE_URL = "https://quote.wellmaxusa.com"
 BILLING_DESCRIPTOR = "WUSAQUOTE"
 PRICE_CORE_CENTS = "3900"
 BILLING_MODE = "off" # off, test or live. Use separate deployments and D1 databases.
-PAUSE_SALES = "no" # Set to yes to stop new sales while keeping account billing and webhooks active.
+PAUSE_SALES = "yes" # Set to yes to stop new sales while keeping account billing and webhooks active.
 # Optional verification & analytics IDs (set real values before go-live)
 
 # Bind D1 Database (run: npx wrangler d1 create wusaquote-db --location=enam)
 [[d1_databases]]
 binding = "DB"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "73188e22-d780-451a-aff2-58a99b82dbd8"
 
 # Configure Stripe secrets in the Worker dashboard only.

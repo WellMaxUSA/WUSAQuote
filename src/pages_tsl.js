@@ -4,7 +4,7 @@ export function renderLegalPage({ cfg, type }) {
   const titles = {
     privacy: "Privacy & Cookie Policy (US, Canada & UK)",
     terms: "Terms of Service & Acceptable Messaging Use",
-    refund: "30-Day Guarantee & Refund Policy"
+    refund: "Refund requests"
   };
   const bodyMap = {
     privacy: `
@@ -23,8 +23,7 @@ export function renderLegalPage({ cfg, type }) {
       <p>Templates, calculators, and scripts are business productivity aids. Results depend on your market, pricing, and execution. Not legal advice.</p>
       <h3>3. Trial access</h3><p>Editing ends after seven days. Shared proposals can still receive a response until they expire or are revoked. You can export your estimates. The trial ends without a charge. If you subscribe, your plan automatically renews at $39 USD per month until canceled. Manage your subscription in Billing before the renewal date.</p>`,
     refund: `
-      <p><strong>${escHtml(cfg.legalName)}</strong> backs WUSAQuote™ with a straightforward <strong>30-Day 100% Money-Back Guarantee</strong>.</p>
-      <p>If you are unsatisfied for any reason within 30 days of purchase, email <a href="mailto:${escHtml(cfg.supportEmail)}">${escHtml(cfg.supportEmail)}</a> from your order email. Refunds are issued promptly back to your original payment method, and digital access is deactivated automatically.</p>`
+      <p>For billing questions or a refund request, contact <a href="mailto:${escHtml(cfg.supportEmail)}">${escHtml(cfg.supportEmail)}</a> from your order email. Include your invoice number. Never send card details.</p>`
   };
 
   return `<!DOCTYPE html>

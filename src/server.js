@@ -39,6 +39,13 @@ export default {email:receiveCopy,async fetch(req,env){
 }};
 async function route(req,env){
 const url=new URL(req.url),path=url.pathname,post=req.method==='POST',cfg=getRuntimeConfig({...env,PUBLIC_BASE_URL:url.origin});
+if(url.hostname==='wellmaxusa.com'){
+ if(!['/quote','/quote/'].includes(path))return fetch(req);
+ if(req.method!=='GET'&&req.method!=='HEAD')return html('',405);
+ return html(home({...cfg,baseUrl:'https://wellmaxusa.com/quote',appOrigin:'https://quote.wellmaxusa.com'}));
+}
+if(env.STAGE==='sandbox'&&path!=='/api/stripe/webhook'&&(!env.PREVIEW_KEY||req.headers.get('x-preview-key')!==env.PREVIEW_KEY))return html('Private preview',403);
+if(url.hostname==='quote.wellmaxusa.com'&&path==='/')return redirect('/trial');
 if(env.BILLING_MODE==='live' && env.PUBLIC_BASE_URL!==url.origin)return html(page('Use the official workspace','Open your saved WUSAQuote address.'),421);
 const checkoutReady=accepting(env);
 cfg.offer=checkoutReady?amount(cfg.coreCents):'';
@@ -50,7 +57,7 @@ const asset=mobile(path);if(asset)return asset;
 if(path==='/')return html(env.LOCAL?home(cfg).replace('<main>', '<main><section><form method="post" action="/create" style="padding:18px 0"><input type="hidden" name="business" value="Harbor Paint Co."><button name="demo" value="yes">Explore a sample workspace →</button> <small>Local demo · Six fictional estimates in a separate account. Use sample data only.</small></form></section>'):home(cfg));
 if(['/legal/privacy','/legal/terms','/legal/refund'].includes(path))return html(renderLegalPage({cfg,type:path.split('/').pop()}));
 if(path==='/robots.txt'||path==='/llms.txt')return new Response(path==='/robots.txt'?'User-agent: *\nDisallow: /app\nDisallow: /p/\nDisallow: /api/\nSitemap: '+url.origin+'/sitemap.xml':'# WUSAQuote\nContractor estimates and customer approvals.\n'+url.origin);
-if(path==='/sitemap.xml')return new Response('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+url.origin+'/</loc></url></urlset>',{headers:{'Content-Type':'application/xml'}});
+if(path==='/sitemap.xml')return new Response('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+(url.hostname==='quote.wellmaxusa.com'?'https://wellmaxusa.com/quote':url.origin+'/')+'</loc></url></urlset>',{headers:{'Content-Type':'application/xml'}});
 const db=env.DB;
 if(!db)return html(page('Setup required','Connect the D1 database.'),503);
 const sql=(query,...args)=>db.prepare(query).bind(...args);
