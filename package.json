@@ -1,0 +1,18 @@
+{
+  "name": "wusaquote-wellmaxusa",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "WUSAQuote contractor estimate follow-up workspace",
+  "scripts": {
+    "build": "node --check src/server.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  },
+  "dependencies": {
+    "postal-mime": "4.2.1"
+  }
+}
