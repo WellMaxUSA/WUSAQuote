@@ -7,10 +7,10 @@ routes = [
   { pattern = "quote.wellmaxusa.com", custom_domain = true },
   { pattern = "wellmaxusa.com/quote*", zone_name = "wellmaxusa.com" }
 ]
-[limits]
-cpu_ms = 50
 # Browser functions are serialized into the page and must be self-contained.
 keep_names = false
+[limits]
+cpu_ms = 50
 
 # Custom domain route for Cloudflare Workers ($5 Paid plan includes custom routes, KV, D1 allowances)
 # Configure a verified custom domain in Cloudflare before indexing.
